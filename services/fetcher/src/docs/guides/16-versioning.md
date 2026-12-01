@@ -34,6 +34,8 @@ The result must meet all of these conditions:
 - The new version starts in **Editing**. The centre completes or updates it in PRMS and then submits it for review.
 - The request carries **no result data**. Content changes are made in PRMS.
 
+> ⚠️ **Innovation Use, from the 2026 phase: current use is not copied.** The new version does **not** bring the current-use actors, organizations or quantitative measures of the previous phase; it starts with no actors. The 2030 projection, partner organizations and the innovation-use answers are copied as before. Until 2026 actors are added (or current use is marked *to be determined*), the MDS reports actors as missing and the result cannot be submitted for review. If you already have the 2026 figures, send the full result through `POST /ingest` with `data.result_code` instead: the version is then built from your payload in one step.
+
 **Response (success)**
 
 ```json
