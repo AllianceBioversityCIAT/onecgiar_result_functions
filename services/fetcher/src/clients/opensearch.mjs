@@ -1,11 +1,12 @@
 import fetch from "node-fetch";
+import { resolveIndexPrefix } from "../config/opensearch-index.mjs";
 
 export class OpenSearchClient {
   endpoint;
   auth;
   indexPrefix;
 
-  constructor(endpoint, indexPrefix = "prms-results") {
+  constructor(endpoint, indexPrefix = resolveIndexPrefix(process.env)) {
     const baseEndpoint =
       endpoint || process.env.OPENSEARCH_ENDPOINT || "https://localhost:9200";
 

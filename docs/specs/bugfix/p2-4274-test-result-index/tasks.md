@@ -5,7 +5,7 @@
 - **Spec:** `bugfix/p2-4274-test-result-index` — `requirements.md` (approved) + `design.md` (judged `APPROVED`, `judgment.md`).
 - **Branch:** `fix/P2-4274-test-result-index` from `origin/dev` @ `2c62ba5`, no upstream. All work on drive D.
 - **Package:** `services/fetcher`. Test command: `npm test` (= `node --test "test/**/*.test.mjs"`, Node v22.23.4 local).
-- **Status:** in progress — TRI-T-1 done (see `execution.md`)
+- **Status:** in progress — TRI-T-1..T-3 done; budget tripwire raised before TRI-T-4 (see `execution.md`)
 - **Hard constraints:** no PROD data written, PROD flow identical with defaults, no change in Reporting (`onecgiar_pr`), `services/sync` untouched.
 
 ## 2. Pre-flight checklist
@@ -70,10 +70,11 @@
   - **Disqualifier:** if any processor reaches indexing through a path other than the `:72` guard (refutes P-2), stop and go to the Pivot Protocol; if case 3's skip-log assertion needs the text changed to pass, the change broke TRI-R-4 — do not adjust the test.
   - **Consumers:** `test/keep-editing.test.mjs` (pins `idempotencyKey` shape — must stay green); the 7 processors; `src/services/results.service.mjs` (constructs the client, handled in TRI-T-3); no other reader (P-7: `grep -rl OpenSearchClient services --include=*.mjs --include=*.js` → fetcher + sync own copy only). Test-file sweep for `OpenSearchClient`, `results.service`, `Skipping OpenSearch indexing`, `prms-results`, `indexPrefix` → 0 hits in `services/fetcher/test`.
 - **Definition of done:**
-  - [ ] `npm test` green (all suites).
-  - [ ] Case 1 observed red on the assertion before the change, green after; quoted in `execution.md`.
-  - [ ] The three falsifier mutations executed, observed red, reverted.
-  - [ ] `grep -rn 'env !== "PROD"' src/processors` → 0 hits.
+  - [x] `npm test` green (all suites, except the pre-existing Windows CRLF baseline).
+  - [x] Case 1 observed red on the assertion before the change, green after; quoted in `execution.md`.
+  - [x] The three falsifier mutations executed, observed red, reverted.
+  - [x] `grep -rn 'env !== "PROD"' src/processors` → 0 hits.
+- **Status:** [x] PASS 2026-12-17 (attempt 1) — see `execution.md`.
 
 ### TRI-T-3 — Read service searches the client's prefix
 
@@ -95,8 +96,9 @@
   - **Disqualifier:** a pass that depends on test-file order (module cached from a previous import) is not evidence — each case must import fresh; if the cache bust does not isolate cases, report inconclusive.
   - **Consumers:** `src/controllers/results.controllers.mjs` (calls both functions; signatures unchanged); test-file sweep → 0 hits.
 - **Definition of done:**
-  - [ ] `npm test` green.
-  - [ ] Path-assertion red observed and quoted; falsifier executed and reverted.
+  - [x] `npm test` green (except the pre-existing Windows CRLF baseline).
+  - [x] Path-assertion red observed and quoted; falsifier executed and reverted.
+- **Status:** [x] PASS 2026-12-17 (attempt 1) — see `execution.md`.
 
 ### TRI-T-4 — Local end-to-end run (HITL)
 

@@ -1,4 +1,5 @@
 import { OpenSearchClient } from "../../clients/opensearch.mjs";
+import { decideIndexing } from "../../config/opensearch-index.mjs";
 import { Logger } from "../../utils/logger.mjs";
 
 export class OtherOutcomeProcessor  {
@@ -67,12 +68,26 @@ export class OtherOutcomeProcessor  {
         );
       }
 
-      // Only index to OpenSearch if ENV is PROD
+      // Index outside PROD only when enabled with a prefix PROD does not read (P2-4274)
       const env = process.env.ENV || "";
-      if (env !== "PROD") {
+      const indexing = decideIndexing(process.env, this.openSearchClient.indexPrefix);
+      if (indexing.decision === "skip") {
         this.logger.info("Skipping OpenSearch indexing (ENV is not PROD)", resultId, {
           env,
         });
+        return {
+          success: true,
+          result: externallyEnrichedResult,
+          externalApiResponse,
+          opensearchResponse: null,
+        };
+      }
+      if (indexing.decision === "refuse") {
+        this.logger.warn(
+          `Refusing OpenSearch indexing: ${indexing.reason}`,
+          resultId,
+          { env, indexPrefix: this.openSearchClient.indexPrefix }
+        );
         return {
           success: true,
           result: externallyEnrichedResult,
