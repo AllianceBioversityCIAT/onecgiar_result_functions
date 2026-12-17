@@ -111,9 +111,28 @@
 - Action: run stopped at the TRI-T-4 gate; escalated to the owner (never auto-approved).
 - Owner decision (2026-12-17): budget overrun **accepted** by the owner ("si, sigamos con lo que recomiendas, hasta finalizar el desarrollo"); proceed to TRI-T-4.
 
-### TRI-T-4 — Local end-to-end run (HITL) — in progress (waiting for owner inputs)
+### TRI-T-4 — Local end-to-end run (HITL) — evidence recorded, awaiting owner review
 
 - Prepared (outside the repo, no code change): runbook `run-t4.sh` and `payload-draft.json` (from `src/schema/kp.json`, `data.keep_editing: true`, placeholders for `created_by`/`submitted_by`/handle) in the session scratchpad.
 - Blocked on owner inputs: `services/fetcher/.env` does not exist (TEST OpenSearch endpoint/user, PRMS TEST `EXTERNAL_API_URL`, `CLA_VALIDATE_URL`, AWS/S3 settings); a PRMS TEST API key; CGIAR users present in PRMS TEST (P2-4273 still open); the agreed CGSpace handle.
 - Carried from Reviewer advisories: TEST must use exactly `OPENSEARCH_INDEX_PREFIX=test-prms-results`; an invalid prefix logs once per processor client.
 - Advisory recorded (not new scope): `services/fetcher/.env.example` still says results are indexed only when `ENV` is exactly `PROD` and does not list `INDEX_ON_INGEST` / `OPENSEARCH_INDEX_PREFIX` — candidate follow-up for the owner, not part of this spec's tasks.
+
+#### TRI-T-4 run — 2026-12-17 15:58–16:01 UTC (Leader-run, HITL)
+
+- Setup: fetcher at HEAD `bec6019` run locally on drive D (`PORT=3010 node src/local.mjs`; port 3000 was held by an unrelated local Next.js app, left untouched). `.env` (git-ignored) filled by the owner: `ENV=TEST`, `INDEX_ON_INGEST=true`, `OPENSEARCH_INDEX_PREFIX=test-prms-results`, PRMS TEST `EXTERNAL_API_URL`, TEST OpenSearch user, TEST buckets (`ERROR_BUCKET` = TEST `S3_BUCKET`), owner-provided PRMS TEST API key. One setup fix: `OPENSEARCH_ENDPOINT` had a trailing `/` (template says none) → `//_cat` 400; trailing slash removed.
+- Payload: MEL's real failing draft (`s3://prms-results-bucket/ingest-full/1796136167941-38a32f872b8d8613bb57ad01d2072a0c.json`, read-only copy) with `created_by`/`submitted_by` = the owner's CGIAR user (P2-4273 still open), handle changed to `https://hdl.handle.net/10568/187265` (CGSpace Brief issued 2026-12-16, not previously in PRMS TEST; owner agreed), `external_reference` `56911-p2-4274-tri-t4`, `keep_editing: true`.
+- Runbook: `run-t4.sh` (session scratchpad); OpenSearch calls read-only (`_cat`, `_count`, `_mapping`).
+
+| # | Check | Command (as run) | Result |
+|---|---|---|---|
+| 1 | Before snapshot | `GET _cat/indices/prms-results-*?h=index,docs.count`, `_cat/aliases/prms-results-*`, `_cat/indices/test-prms-results-*` | 10 PROD indices (KP 13407, IDev 6135, CS4D 4276, OOut 3973, IU 1428, PC 580, OOc 485, IPSR 306, CS 15, IC 4); alias `prms-results-management-api` → 10; no `test-prms-results-*` |
+| 2 | Flow | `POST /ingest` draft → `GET /result/10321` → `POST /ingest` correction (`result_code` 10321, `keep_editing:false`) → `GET /result/10321` | Draft: Reporting 201 `created`/`editing`, result_code **10321**; `opensearchResponse._index = test-prms-results-knowledge_product`, `result: created` (was `null` before the fix). GET 1: 10321 **Editing**, handle 10568/187265. Correction attempt 1: Reporting **400** "Result 10321 cannot be resubmitted without a lead bilateral project (one project, or one flagged is_lead)" — Reporting rule on MEL's payload (3 projects, none `is_lead`); fetcher reported `failed: 1` (failure parity). Correction attempt 2 (first project `is_lead: true`): Reporting 201 `updated`/`pending review`; OpenSearch `updated`, **same `_id`** as the draft. GET 2: 10321 **Pending Review** |
+| 3 | TEST index, alias, one doc | `_cat/indices/test-prms-results-knowledge_product`, `_cat/aliases/test-prms-results-management-api`, `_count` (handle phrase) | index exists, docs.count **1**; alias → `test-prms-results-knowledge_product`; count for the KP **1** (TRI-R-2) |
+| 4 | Mapping drift | `GET test-prms-results-knowledge_product/_mapping` vs `prms-results-knowledge_product/_mapping` | TEST 172 leaf fields, PROD 257; 8 only in TEST (`dac_scores.*` ×5, `payload`, `submitted_by.email/.name`); 2 type differences: `created_by`, `last_updated_by` = `long` in TEST vs `object` (disabled) in PROD (DD-4 / P-6 known). Indexing and reads unaffected in this run |
+| 5 | After snapshot | same as 1 + `_count` on `prms-results-*` for ingest-written docs since run start | PROD counts **IDENTICAL**; ingest-written docs in `prms-results-*` since 15:58:52Z: **0** (TRI-NFR-1) |
+| 6 | Response shape | keys of TEST `GET /result/10321` vs PROD `GET https://v6a9z2e4y5…/result/32529` (public read) | **37 = 37, identical** |
+
+- Falsifier check: none tripped (no PROD count change; second GET not Editing; one document; first GET not null).
+- Advisory (not gating): `created_by`/`last_updated_by` typed `long` by dynamic mapping in the fetcher-created TEST index vs disabled `object` in PROD — if Reporting ever returns an object there, TEST indexing would fail with a mapping error; DD-4 says reconsider only if the run fails (it did not). MEL's real payload needs a lead bilateral project to be resubmitted (Reporting rule) — tell MEL.
+- Requirements covered end to end: TRI-R-1, TRI-R-2, TRI-NFR-1, TRI-NFR-3.
