@@ -5,7 +5,7 @@
 - **Spec:** `bugfix/p2-4274-test-result-index` — `requirements.md` (approved) + `design.md` (judged `APPROVED`, `judgment.md`).
 - **Branch:** `fix/P2-4274-test-result-index` from `origin/dev` @ `2c62ba5`, no upstream. All work on drive D.
 - **Package:** `services/fetcher`. Test command: `npm test` (= `node --test "test/**/*.test.mjs"`, Node v22.23.4 local).
-- **Status:** in progress — TRI-T-1..T-3 done; budget tripwire raised before TRI-T-4 (see `execution.md`)
+- **Status:** complete — all 4 tasks PASS 2026-12-17 (see `execution.md` §3 Summary)
 - **Hard constraints:** no PROD data written, PROD flow identical with defaults, no change in Reporting (`onecgiar_pr`), `services/sync` untouched.
 
 ## 2. Pre-flight checklist
@@ -123,9 +123,10 @@
   - **Disqualifier:** a step-1/step-5 diff caused by the PROD sync running in between (it writes every 15 min) is inconclusive, not a pass or fail — re-check counts excluding the KP index's normal sync growth, or attribute writes by `idempotencyKey` (`*:dataset.ingest.requested:*` docs created during the run in `prms-results-*` = 0). Mapping drift that breaks indexing → Pivot (DD-4), not a local patch.
   - **Consumers:** none (no code change).
 - **Definition of done:**
-  - [ ] All six checks recorded in `execution.md` with commands as run.
-  - [ ] Zero writes to `prms-results-*` from the local run.
-  - [ ] Owner reviews the evidence at the HITL pause.
+  - [x] All six checks recorded in `execution.md` with commands as run.
+  - [x] Zero writes to `prms-results-*` from the local run.
+  - [x] Owner reviews the evidence at the HITL pause.
+- **Status:** [x] PASS 2026-12-17 (owner-reviewed) — see `execution.md`.
 
 ## 4. Dependency graph
 

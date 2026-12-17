@@ -136,3 +136,20 @@
 - Falsifier check: none tripped (no PROD count change; second GET not Editing; one document; first GET not null).
 - Advisory (not gating): `created_by`/`last_updated_by` typed `long` by dynamic mapping in the fetcher-created TEST index vs disabled `object` in PROD — if Reporting ever returns an object there, TEST indexing would fail with a mapping error; DD-4 says reconsider only if the run fails (it did not). MEL's real payload needs a lead bilateral project to be resubmitted (Reporting rule) — tell MEL.
 - Requirements covered end to end: TRI-R-1, TRI-R-2, TRI-NFR-1, TRI-NFR-3.
+- Owner review (2026-12-17): evidence reviewed and accepted by the owner at the HITL pause ("si, dale") → TRI-T-4 **PASS** (manual evidence gate; no code diff, no conformance Reviewer owed beyond the owner's review per the task's `Review: full — manual evidence at the HITL pause`).
+
+## 3. Summary
+
+| Task | Result | Attempts | Commit |
+|---|---|---|---|
+| TRI-T-1 Decision module | PASS | 2 (Reviewer FAIL → PASS) | `4022518` |
+| TRI-T-2 Wire client + 7 processors | PASS | 1 | `a16f7f0` |
+| TRI-T-3 Read prefix | PASS | 1 | `4a38750` |
+| TRI-T-4 Local end-to-end vs TEST | PASS (owner-reviewed) | 1 run (Reporting rule fixed in test data) | `727b6a0` |
+
+- Outcome: in TEST, with `INDEX_ON_INGEST=true` and `OPENSEARCH_INDEX_PREFIX=test-prms-results`, an ingested result is indexed into `test-prms-results-<type>` and readable at once via `GET /result/{code}`; a KP correction overwrites the same document; PROD indices untouched (counts identical, 0 ingest writes). With the new settings absent, PROD and TEST behave as before.
+- Requirements: TRI-R-1..R-5 and TRI-NFR-1..NFR-4 covered (see per-task entries and `tasks.md` §5).
+- Budget: 4/4 tasks, 5 review rounds incl. owner review (budget 5); LOC over budget (source 178 vs ~130, tests 486 vs ~260) — tripwire raised and accepted by the owner.
+- Rollout notes (for the TEST Lambda, platform team): set exactly `INDEX_ON_INGEST=true` and `OPENSEARCH_INDEX_PREFIX=test-prms-results`; PROD needs no change. Tell MEL: resubmission needs one bilateral project flagged `is_lead` (Reporting rule); non-CGIAR users blocked by P2-4273.
+- Follow-ups recorded, not in scope: TEST index `created_by`/`last_updated_by` typed `long` (fetcher dynamic mapping) vs disabled object in PROD (DD-4); test-strength advisories in TRI-T-2/T-3 entries.
+- Environment baseline: `openapi-docs.test.mjs` freshness test fails only on Windows CRLF checkouts (pre-existing, unrelated).
