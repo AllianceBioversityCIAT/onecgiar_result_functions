@@ -109,3 +109,11 @@
 - Delta: source +48 LOC (+37 %), tests +226 LOC (+87 %) over `design.md` §12. Tasks and review rounds within budget (3/4, 4/5).
 - Cause: the 7 processors each carry a 17-line decision block (skip / refuse / index with logs) instead of the ~5-line swap implied by the estimate; tests are enumeration-wide (7 types × cases, 132-row decision matrix, fresh-import read cases) as the task Tests fields require. No scope added beyond `tasks.md`.
 - Action: run stopped at the TRI-T-4 gate; escalated to the owner (never auto-approved).
+- Owner decision (2026-12-17): budget overrun **accepted** by the owner ("si, sigamos con lo que recomiendas, hasta finalizar el desarrollo"); proceed to TRI-T-4.
+
+### TRI-T-4 — Local end-to-end run (HITL) — in progress (waiting for owner inputs)
+
+- Prepared (outside the repo, no code change): runbook `run-t4.sh` and `payload-draft.json` (from `src/schema/kp.json`, `data.keep_editing: true`, placeholders for `created_by`/`submitted_by`/handle) in the session scratchpad.
+- Blocked on owner inputs: `services/fetcher/.env` does not exist (TEST OpenSearch endpoint/user, PRMS TEST `EXTERNAL_API_URL`, `CLA_VALIDATE_URL`, AWS/S3 settings); a PRMS TEST API key; CGIAR users present in PRMS TEST (P2-4273 still open); the agreed CGSpace handle.
+- Carried from Reviewer advisories: TEST must use exactly `OPENSEARCH_INDEX_PREFIX=test-prms-results`; an invalid prefix logs once per processor client.
+- Advisory recorded (not new scope): `services/fetcher/.env.example` still says results are indexed only when `ENV` is exactly `PROD` and does not list `INDEX_ON_INGEST` / `OPENSEARCH_INDEX_PREFIX` — candidate follow-up for the owner, not part of this spec's tasks.
