@@ -5,7 +5,7 @@
 - **Spec:** `bugfix/p2-4274-test-result-index` — `requirements.md` (approved) + `design.md` (judged `APPROVED`, `judgment.md`).
 - **Branch:** `fix/P2-4274-test-result-index` from `origin/dev` @ `2c62ba5`, no upstream. All work on drive D.
 - **Package:** `services/fetcher`. Test command: `npm test` (= `node --test "test/**/*.test.mjs"`, Node v22.23.4 local).
-- **Status:** not-started — spec verified, ready for `/akili-execute`
+- **Status:** in progress — TRI-T-1 done (see `execution.md`)
 - **Hard constraints:** no PROD data written, PROD flow identical with defaults, no change in Reporting (`onecgiar_pr`), `services/sync` untouched.
 
 ## 2. Pre-flight checklist
@@ -39,9 +39,10 @@
   - **Disqualifier:** if a test needs real env mutation or import-order tricks to pass, the module is not pure — re-specify (DD-1) rather than patch.
   - **Consumers:** none (new module).
 - **Definition of done:**
-  - [ ] `npm test` green, including all pre-existing suites.
-  - [ ] Both falsifier mutations executed and observed red, then reverted.
-  - [ ] Assertion-level red quoted in `execution.md`.
+  - [x] `npm test` green, including all pre-existing suites (except the pre-existing Windows CRLF baseline, see `execution.md` Document Control).
+  - [x] Both falsifier mutations executed and observed red, then reverted.
+  - [x] Assertion-level red quoted in `execution.md`.
+- **Status:** [x] PASS 2026-12-17 (attempt 2) — see `execution.md`.
 
 ### TRI-T-2 — Wire the decision into the client and the 7 processors (regression test)
 
