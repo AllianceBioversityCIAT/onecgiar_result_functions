@@ -7,6 +7,12 @@ const responseFormat = (data, status) => ({
 });
 const openCli = new OpenSearchClient();
 
+/**
+ * Search target of the read side (P2-4274, DD-5): derived from the client's own prefix, so what is
+ * read is always what the ingest writes. PROD resolves to `prms-results-*` (DD-6).
+ */
+export const RESULTS_SEARCH_PATH = `/${openCli.indexPrefix}-*/_search`;
+
 export const RESULT_TYPES_MAP = {
   policy_change: "Policy change",
   innovation_use: "Innovation use",
@@ -208,7 +214,7 @@ export const getResult = async (page, size, filters) => {
 
     const response = await openCli.makeRequest(
       "POST",
-      "/prms-results-*/_search",
+      RESULTS_SEARCH_PATH,
       {
         size: size,
         from: (page - 1) * size,
@@ -251,7 +257,7 @@ export const getResultByCode = async (resultCode) => {
   try {
     const response = await openCli.makeRequest(
       "POST",
-      "/prms-results-*/_search",
+      RESULTS_SEARCH_PATH,
       {
         size: 1,
         query: {
